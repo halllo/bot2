@@ -40,3 +40,8 @@ so there is no secret to manage.
 
 - `MemoryStorage` loses conversation state on restart. Swap in Blob or Cosmos DB storage for production.
 - Port 3978 is used everywhere.
+
+## Next steps
+
+- Deploy to Azure & Teams
+- Sit in on calls (like <https://github.com/microsoftgraph/microsoft-graph-comms-samples>)
