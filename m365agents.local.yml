@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://aka.ms/m365-agents-toolkits/v1.11/yaml.schema.json
+# Local debugging in Teams ("Debug in Teams" in .vscode/launch.json).
+# Visit https://aka.ms/teamsfx-actions for details on actions
+version: v1.11
+
+environmentFolderPath: ./env
+
+provision:
+  # Creates a Teams app
+  - uses: teamsApp/create
+    with:
+      name: bot2${{APP_NAME_SUFFIX}}
+    writeToEnvironmentFile:
+      teamsAppId: TEAMS_APP_ID
+
+  # Creates (or reuses) the Entra ID app registration the bot authenticates as.
+  - uses: aadApp/create
+    with:
+      name: bot2${{APP_NAME_SUFFIX}}
+      generateClientSecret: true
+      generateServicePrincipal: true
+      signInAudience: AzureADMultipleOrgs
+    writeToEnvironmentFile:
+      clientId: BOT_ID
+      clientSecret: SECRET_BOT_PASSWORD
+      objectId: BOT_OBJECT_ID
+
+  # Registers the bot with Bot Framework, pointing at the dev tunnel.
+  - uses: botFramework/create
+    with:
+      botId: ${{BOT_ID}}
+      name: bot2
+      messagingEndpoint: ${{BOT_ENDPOINT}}/api/messages
+      description: ""
+      channels:
+        - name: msteams
+
+  - uses: teamsApp/validateManifest
+    with:
+      manifestPath: ./appPackage/manifest.json
+  - uses: teamsApp/zipAppPackage
+    with:
+      manifestPath: ./appPackage/manifest.json
+      outputZipPath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+      outputFolder: ./appPackage/build
+  - uses: teamsApp/validateAppPackage
+    with:
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+  - uses: teamsApp/update
+    with:
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+
+deploy:
+  # Writes the bot's credentials to appsettings.Development.json (git-ignored),
+  # in the configuration shape the Agents SDK expects.
+  - uses: file/createOrUpdateJsonFile
+    with:
+      target: ./appsettings.Development.json
+      content:
+        TokenValidation:
+          Enabled: true
+          Audiences:
+            - ${{BOT_ID}}
+          TenantId: ${{TEAMS_APP_TENANT_ID}}
+        Connections:
+          ServiceConnection:
+            Settings:
+              AuthType: ClientSecret
+              AuthorityEndpoint: https://login.microsoftonline.com/${{TEAMS_APP_TENANT_ID}}
+              ClientId: ${{BOT_ID}}
+              ClientSecret: ${{SECRET_BOT_PASSWORD}}
+              Scopes:
+                - https://api.botframework.com/.default

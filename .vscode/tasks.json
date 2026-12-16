@@ -1,0 +1,131 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    // ---------- Microsoft 365 Agents Playground ----------
+    {
+      "label": "Prepare Playground",
+      "dependsOn": [
+        "Validate prerequisites (Playground)",
+        "Deploy (Playground)",
+        "Build",
+        "Start Microsoft 365 Agents Playground"
+      ],
+      "dependsOrder": "sequence"
+    },
+    {
+      // See https://aka.ms/teamsfx-tasks/check-prerequisites
+      "label": "Validate prerequisites (Playground)",
+      "type": "teamsfx",
+      "command": "debug-check-prerequisites",
+      "args": {
+        "prerequisites": ["nodejs", "portOccupancy"],
+        "portOccupancy": [
+          3978,  // bot
+          56150  // Playground
+        ]
+      }
+    },
+    {
+      // Runs the deploy stage of m365agents.playground.yml (installs the Playground).
+      "label": "Deploy (Playground)",
+      "type": "teamsfx",
+      "command": "deploy",
+      "args": { "env": "playground" }
+    },
+    {
+      "label": "Start Microsoft 365 Agents Playground",
+      "type": "shell",
+      "command": "agentsplayground start",
+      "isBackground": true,
+      "options": {
+        "env": {
+          "TEAMSAPPTESTER_PORT": "56150",
+          "PATH": "${workspaceFolder}/devTools/playground/node_modules/.bin:${env:PATH}"
+        }
+      },
+      "windows": {
+        "options": {
+          "env": {
+            "TEAMSAPPTESTER_PORT": "56150",
+            "PATH": "${workspaceFolder}/devTools/playground/node_modules/.bin;${env:PATH}"
+          }
+        }
+      },
+      "problemMatcher": {
+        "pattern": [{ "regexp": "^.*$", "file": 0, "location": 1, "message": 2 }],
+        "background": { "activeOnStart": true, "beginsPattern": ".*", "endsPattern": "Listening on" }
+      },
+      "presentation": { "panel": "dedicated", "reveal": "silent" }
+    },
+
+    // ---------- Local debugging in Teams ----------
+    {
+      "label": "Start App Locally",
+      "dependsOn": [
+        "Validate prerequisites",
+        "Start local tunnel",
+        "Provision",
+        "Deploy",
+        "Build"
+      ],
+      "dependsOrder": "sequence"
+    },
+    {
+      // Signs in to Microsoft 365 and checks that custom app upload is allowed.
+      "label": "Validate prerequisites",
+      "type": "teamsfx",
+      "command": "debug-check-prerequisites",
+      "args": {
+        "prerequisites": ["m365Account", "portOccupancy"],
+        "portOccupancy": [3978]
+      }
+    },
+    {
+      // Public dev tunnel to localhost:3978. See https://aka.ms/teamsfx-tasks/local-tunnel
+      "label": "Start local tunnel",
+      "type": "teamsfx",
+      "command": "debug-start-local-tunnel",
+      "args": {
+        "type": "dev-tunnel",
+        "ports": [
+          {
+            "portNumber": 3978,
+            "protocol": "http",
+            "access": "public",
+            "writeToEnvironmentFile": {
+              "endpoint": "BOT_ENDPOINT",
+              "domain": "BOT_DOMAIN"
+            }
+          }
+        ],
+        "env": "local"
+      },
+      "isBackground": true,
+      "problemMatcher": "$teamsfx-local-tunnel-watch"
+    },
+    {
+      // Runs the provision stage of m365agents.local.yml.
+      "label": "Provision",
+      "type": "teamsfx",
+      "command": "provision",
+      "args": { "env": "local" }
+    },
+    {
+      // Runs the deploy stage of m365agents.local.yml (writes appsettings.Development.json).
+      "label": "Deploy",
+      "type": "teamsfx",
+      "command": "deploy",
+      "args": { "env": "local" }
+    },
+
+    // ---------- Shared ----------
+    {
+      "label": "Build",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/Bot2.csproj", "/property:GenerateFullPaths=true", "/consoleloggerparameters:NoSummary"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

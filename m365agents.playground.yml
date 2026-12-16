@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://aka.ms/m365-agents-toolkits/v1.11/yaml.schema.json
+# Local debugging in Microsoft 365 Agents Playground (no Azure or Teams account needed).
+version: v1.11
+
+environmentFolderPath: ./env
+
+deploy:
+  # Installs the Playground into ./devTools/playground
+  - uses: devTool/install
+    with:
+      testTool:
+        version: ~0.2.7
+        symlinkDir: ./devTools/playground

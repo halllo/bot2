@@ -1,0 +1,85 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // F5 default: no Azure or Teams account needed.
+      "name": "Debug in Microsoft 365 Agents Playground",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Prepare Playground",
+      "program": "${workspaceFolder}/bin/Debug/net10.0/Bot2.dll",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Playground",
+        "ASPNETCORE_URLS": "http://localhost:3978"
+      },
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "presentation": { "group": "1-playground", "order": 1 }
+    },
+    {
+      "name": "Launch Bot (Teams local)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/bin/Debug/net10.0/Bot2.dll",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:3978"
+      },
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "presentation": { "group": "all", "hidden": true }
+    },
+    {
+      "name": "Launch App in Teams (Edge)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "https://teams.microsoft.com/l/app/${{local:TEAMS_APP_ID}}?installAppPackage=true&webjoin=true&${account-hint}",
+      "cascadeTerminateToConfigurations": ["Launch Bot (Teams local)"],
+      "presentation": { "group": "all", "hidden": true },
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "Launch App in Teams (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "https://teams.microsoft.com/l/app/${{local:TEAMS_APP_ID}}?installAppPackage=true&webjoin=true&${account-hint}",
+      "cascadeTerminateToConfigurations": ["Launch Bot (Teams local)"],
+      "presentation": { "group": "all", "hidden": true },
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "View Remote App in Teams (Edge)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "https://teams.microsoft.com/l/app/${{TEAMS_APP_ID}}?installAppPackage=true&webjoin=true&${account-hint}",
+      "presentation": { "group": "3-remote", "order": 1 },
+      "internalConsoleOptions": "neverOpen"
+    },
+    {
+      "name": "View Remote App in Teams (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "https://teams.microsoft.com/l/app/${{TEAMS_APP_ID}}?installAppPackage=true&webjoin=true&${account-hint}",
+      "presentation": { "group": "3-remote", "order": 2 },
+      "internalConsoleOptions": "neverOpen"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Debug in Teams (Edge)",
+      "configurations": ["Launch App in Teams (Edge)", "Launch Bot (Teams local)"],
+      "preLaunchTask": "Start App Locally",
+      "presentation": { "group": "2-local", "order": 1 },
+      "stopAll": true
+    },
+    {
+      "name": "Debug in Teams (Chrome)",
+      "configurations": ["Launch App in Teams (Chrome)", "Launch Bot (Teams local)"],
+      "preLaunchTask": "Start App Locally",
+      "presentation": { "group": "2-local", "order": 2 },
+      "stopAll": true
+    }
+  ]
+}
