@@ -16,7 +16,7 @@ Microsoft 365 Agents Toolkit in VS Code.
 Open the Run and Debug view, pick a configuration, then press F5.
 
 | Configuration | What it needs | What happens |
-|---|---|---|
+| --- | --- | --- |
 | **Debug in Microsoft 365 Agents Playground** | Nothing | Installs the Playground, starts the bot without auth, and opens a chat UI in your browser. |
 | **Debug in Teams (Edge/Chrome)** | Microsoft 365 sign-in | Starts a dev tunnel, creates an Entra app and a bot registration, writes `appsettings.Development.json`, and opens Teams with the bot installed. |
 
@@ -27,10 +27,9 @@ so there is no secret to manage.
 ## Layout
 
 | Path | Purpose |
-|---|---|
+| --- | --- |
 | `EchoAgent.cs` | Bot logic: add routes here (`OnMessage`, `OnActivity`, ...) |
-| `Program.cs` | Hosting: auth, storage, `/api/messages` endpoint |
-| `AspNetExtensions.cs` | JWT validation for incoming requests (from Microsoft's Agents samples) |
+| `Program.cs` | Hosting: Bot Framework token validation, storage, `/api/messages` endpoint |
 | `appsettings*.json` | Config. `TokenValidation:Enabled` switches inbound auth |
 | `appPackage/` | Teams app manifest and icons. Update `developer` before publishing |
 | `m365agents*.yml` | Toolkit lifecycle: playground / local / Azure |

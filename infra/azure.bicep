@@ -53,10 +53,6 @@ resource webApp 'Microsoft.Web/sites@2021-02-01' = {
           value: identity.properties.clientId
         }
         {
-          name: 'TokenValidation__TenantId'
-          value: identity.properties.tenantId
-        }
-        {
           name: 'Connections__ServiceConnection__Settings__AuthType'
           value: 'UserManagedIdentity'
         }

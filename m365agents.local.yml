@@ -61,7 +61,6 @@ deploy:
           Enabled: true
           Audiences:
             - ${{BOT_ID}}
-          TenantId: ${{TEAMS_APP_TENANT_ID}}
         Connections:
           ServiceConnection:
             Settings:
